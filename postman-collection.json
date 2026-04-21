@@ -1,0 +1,210 @@
+{
+  "info": {
+    "name": "Tech Challenge - Testes Usuarios",
+    "description": "Executar em ORDEM: 1, 4, 6, 9, 10. Os testes sao interdependentes (senha muda no teste 6).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" }
+  ],
+  "item": [
+    {
+      "name": "1 - Cadastro Valido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.expect(pm.response.status).to.eq(201));",
+              "pm.test(\"Tem ID\", () => pm.expect(pm.response.json().id).to.be.a('number'));",
+              "pm.test(\"Nome correto\", () => pm.expect(pm.response.json().nome).to.eq(\"Teste Silva\"));",
+              "pm.test(\"Tipo CLIENTE\", () => pm.expect(pm.response.json().tipoUsuario).to.eq(\"CLIENTE\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"nome\": \"Teste Silva\", \"email\": \"teste@teste.com\", \"login\": \"teste\", \"senha\": \"123\", \"tipoUsuario\": \"CLIENTE\"}" }
+      }
+    },
+    {
+      "name": "2 - Cadastro Email Duplicado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 409\", () => pm.expect(pm.response.status).to.eq(409));",
+              "pm.test(\"Erro email\", () => pm.expect(pm.response.json().detail).to.include(\"E-mail\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"nome\": \"Teste Silva\", \"email\": \"teste@teste.com\", \"login\": \"outro\", \"senha\": \"123\", \"tipoUsuario\": \"CLIENTE\"}" }
+      }
+    },
+    {
+      "name": "3 - Cadastro Campo Faltando",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 400\", () => pm.expect(pm.response.status).to.eq(400));",
+              "pm.test(\"Tem erros\", () => pm.expect(pm.response.json().erros).to.be.an('object'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"nome\": \"Teste\"}" }
+      }
+    },
+    {
+      "name": "4 - Atualizar Dados Sucesso",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.expect(pm.response.status).to.eq(200));",
+              "pm.test(\"Nome atualizado\", () => pm.expect(pm.response.json().nome).to.eq(\"Nome Atualizado\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/usuarios/1",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"nome\": \"Nome Atualizado\", \"email\": \"novo@email.com\"}" }
+      }
+    },
+    {
+      "name": "5 - Atualizar Dados Erro",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 404\", () => pm.expect(pm.response.status).to.eq(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/usuarios/999999",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"nome\": \"Nome\"}" }
+      }
+    },
+    {
+      "name": "6 - Trocar Senha Sucesso",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 204\", () => pm.expect(pm.response.status).to.eq(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/usuarios/1/senha",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"senhaAtual\": \"123\", \"novaSenha\": \"nova123\"}" }
+      }
+    },
+    {
+      "name": "7 - Trocar Senha Erro",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 401\", () => pm.expect(pm.response.status).to.eq(401));",
+              "pm.test(\"Erro senha\", () => pm.expect(pm.response.json().detail).to.include(\"Senha\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/usuarios/1/senha",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"senhaAtual\": \"senhaerrada\", \"novaSenha\": \"abc\"}" }
+      }
+    },
+    {
+      "name": "8 - Buscar por Nome",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.expect(pm.response.status).to.eq(200));",
+              "pm.test(\"RetornaLista\", () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test(\"Tem resultado\", () => pm.expect(pm.response.json().length).to.be.above(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/usuarios?nome=Teste", "query": [{ "key": "nome", "value": "Teste" }] }
+      }
+    },
+    {
+      "name": "9 - Validar Login Sucesso",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.expect(pm.response.status).to.eq(200));",
+              "pm.test(\"Valido true\", () => pm.expect(pm.response.json().valido).to.eq(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios/login",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"login\": \"teste\", \"senha\": \"nova123\"}" }
+      }
+    },
+    {
+      "name": "10 - Validar Login Erro",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Valido false\", () => pm.expect(pm.response.json().valido).to.eq(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios/login",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"login\": \"teste\", \"senha\": \"senhaerrada\"}" }
+      }
+    }
+  ]
+}
