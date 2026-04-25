@@ -12,6 +12,28 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./init-db-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - appnet
+
+  app:
+    build: .
+    container_name: app-tech-challenge
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/techchallenge"
+      SPRING_DATASOURCE_USERNAME: techchallenge
+      SPRING_DATASOURCE_PASSWORD: techchallenge
+    ports:
+      - "8080:8080"
+    networks:
+      - appnet
 
 volumes:
   postgres_data:
+    driver: local
+
+networks:
+  appnet:
+    driver: bridge
