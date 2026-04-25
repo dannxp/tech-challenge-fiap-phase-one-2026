@@ -21,18 +21,15 @@ public class OpenApiConfig {
                         .version("1.0")
                         .description("API para gerenciamento de usuários do sistema de restaurante")
                         .contact(new Contact()
-                                .name("Equipe FIAP")
-                                .email("equipe@fiap.com.br"))
+                                .name("DANIEL CARDOSO DA SILVA")
+                                .email("daocsilva@gmail.com"))
                         .license(new License()
                                 .name("Apache 2.0")
                                 .url("https://www.apache.org/licenses/LICENSE-2.0")))
                 .servers(List.of(
                         new Server()
                                 .url("http://localhost:8080")
-                                .description("Servidor Local"),
-                        new Server()
-                                .url("https://api.exemplo.com/v1")
-                                .description("Servidor de Produção")
+                                .description("Servidor Local")
                 ));
     }
 }
